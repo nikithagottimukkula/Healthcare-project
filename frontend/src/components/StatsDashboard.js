@@ -4,12 +4,17 @@ import { apiService } from '../services/apiService';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faUsers, faFileAlt, faClipboardCheck, faCheckCircle, faClock, faCoins, faSync, faChartLine, faBullseye } from '@fortawesome/free-solid-svg-icons';
 
+/**
+ * StatsDashboard Component - Displays platform statistics and insights
+ * Features: Real-time stats, auto-refresh, progress indicators, quick actions
+ */
 const StatsDashboard = ({ onNavigate }) => {
   const [stats, setStats] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [lastUpdated, setLastUpdated] = useState(null);
 
+  // Fetch platform statistics from API
   const fetchStats = async () => {
     setLoading(true);
     try {
@@ -32,6 +37,7 @@ const StatsDashboard = ({ onNavigate }) => {
     return () => clearInterval(interval);
   }, []);
 
+  // Get appropriate icon for each statistic
   const getStatIcon = (statKey) => {
     const icons = {
       totalPatients: faUsers,
@@ -44,6 +50,7 @@ const StatsDashboard = ({ onNavigate }) => {
     return icons[statKey] || faChartLine;
   };
 
+  // Get color coding for statistics
   const getStatColor = (statKey) => {
     const colors = {
       totalPatients: '#2196F3',
@@ -56,6 +63,7 @@ const StatsDashboard = ({ onNavigate }) => {
     return colors[statKey] || '#757575';
   };
 
+  // Format statistic names for display
   const formatStatName = (statKey) => {
     const names = {
       totalPatients: 'Total Patients',
@@ -68,6 +76,7 @@ const StatsDashboard = ({ onNavigate }) => {
     return names[statKey] || statKey;
   };
 
+  // Calculate percentage for progress bars
   const calculatePercentage = (value, total) => {
     if (!total || total === 0) return 0;
     return Math.round((value / total) * 100);

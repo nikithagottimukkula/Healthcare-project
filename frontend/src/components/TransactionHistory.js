@@ -4,12 +4,17 @@ import { apiService } from '../services/apiService';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faCheckCircle, faChartBar, faCoins, faExchangeAlt, faPlus, faFire, faFileAlt } from '@fortawesome/free-solid-svg-icons';
 
+/**
+ * TransactionHistory Component - Displays blockchain transaction history
+ * Features: Wallet filtering, transaction type icons, address formatting, status indicators
+ */
 const TransactionHistory = ({ account }) => {
   const [transactions, setTransactions] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [filter, setFilter] = useState('all');
 
+  // Fetch transactions based on filter (all or user's wallet)
   useEffect(() => {
     const fetchTransactions = async () => {
       setLoading(true);
@@ -28,11 +33,13 @@ const TransactionHistory = ({ account }) => {
     fetchTransactions();
   }, [account, filter]);
 
+  // Format wallet address for display
   const formatAddress = (address) => {
     if (!address) return 'N/A';
     return `${address.slice(0, 8)}...${address.slice(-6)}`;
   };
 
+  // Format timestamp for display
   const formatDate = (timestamp) => {
     return new Date(timestamp).toLocaleDateString('en-US', {
       year: 'numeric',
@@ -43,10 +50,12 @@ const TransactionHistory = ({ account }) => {
     });
   };
 
+  // Format cryptocurrency amounts
   const formatAmount = (amount, currency) => {
     return `${parseFloat(amount).toFixed(4)} ${currency}`;
   };
 
+  // Get icon and color for transaction types
   const getTransactionTypeIcon = (type) => {
     const iconConfig = {
       'consent_approval': { icon: faCheckCircle, color: '#4CAF50' },
@@ -59,6 +68,7 @@ const TransactionHistory = ({ account }) => {
     return iconConfig[type] || { icon: faFileAlt, color: '#757575' };
   };
 
+  // Get status color coding
   const getStatusColor = (status) => {
     const colors = {
       'confirmed': '#4CAF50',

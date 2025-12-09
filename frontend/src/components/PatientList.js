@@ -2,6 +2,10 @@ import React, { useState, useEffect, useMemo } from 'react';
 import './PatientList.css';
 import { apiService } from '../services/apiService';
 
+/**
+ * PatientList Component - Displays paginated list of patients with search functionality
+ * Features: Real-time search, client-side pagination, clickable patient cards
+ */
 const PatientList = ({ onSelectPatient }) => {
   const [allPatients, setAllPatients] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -10,6 +14,7 @@ const PatientList = ({ onSelectPatient }) => {
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 10;
 
+  // Fetch all patients on component mount
   useEffect(() => {
     const fetchAllPatients = async () => {
       setLoading(true);
@@ -27,6 +32,7 @@ const PatientList = ({ onSelectPatient }) => {
     fetchAllPatients();
   }, []);
 
+  // Filter patients based on search term
   const filteredPatients = useMemo(() => {
     if (!searchTerm.trim()) return allPatients;
     const term = searchTerm.toLowerCase();
@@ -38,6 +44,7 @@ const PatientList = ({ onSelectPatient }) => {
     );
   }, [allPatients, searchTerm]);
 
+  // Paginate filtered results
   const paginatedPatients = useMemo(() => {
     const startIndex = (currentPage - 1) * itemsPerPage;
     return filteredPatients.slice(startIndex, startIndex + itemsPerPage);
@@ -45,6 +52,7 @@ const PatientList = ({ onSelectPatient }) => {
 
   const totalPages = Math.ceil(filteredPatients.length / itemsPerPage);
 
+  // Handle search input and reset pagination
   const handleSearch = (e) => {
     setSearchTerm(e.target.value);
     setCurrentPage(1);

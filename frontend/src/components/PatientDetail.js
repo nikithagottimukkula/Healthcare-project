@@ -2,6 +2,10 @@ import React, { useState, useEffect } from 'react';
 import './PatientDetail.css';
 import { apiService } from '../services/apiService';
 
+/**
+ * PatientDetail Component - Displays detailed patient information and medical records
+ * Features: Tabbed interface, formatted dates, record type styling, blockchain hash display
+ */
 const PatientDetail = ({ patientId, onBack }) => {
   const [patient, setPatient] = useState(null);
   const [records, setRecords] = useState([]);
@@ -9,12 +13,14 @@ const PatientDetail = ({ patientId, onBack }) => {
   const [error, setError] = useState(null);
   const [activeTab, setActiveTab] = useState('info');
 
+  // Fetch patient data and medical records on component mount or patientId change
   useEffect(() => {
     const fetchPatientData = async () => {
       if (!patientId) return;
       
       setLoading(true);
       try {
+        // Parallel API calls for better performance
         const [patientData, recordsData] = await Promise.all([
           apiService.getPatient(patientId),
           apiService.getPatientRecords(patientId)
@@ -32,6 +38,7 @@ const PatientDetail = ({ patientId, onBack }) => {
     fetchPatientData();
   }, [patientId]);
 
+  // Format date strings for display
   const formatDate = (dateString) => {
     return new Date(dateString).toLocaleDateString('en-US', {
       year: 'numeric',
@@ -40,6 +47,7 @@ const PatientDetail = ({ patientId, onBack }) => {
     });
   };
 
+  // Get color coding for different record types
   const getRecordTypeColor = (type) => {
     const colors = {
       'diagnostic': '#4CAF50',

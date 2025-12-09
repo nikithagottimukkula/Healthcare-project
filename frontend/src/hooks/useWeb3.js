@@ -71,11 +71,20 @@ export const useWeb3 = () => {
     }
   };
 
-  const disconnectWallet = () => {
+  const disconnectWallet = async () => {
     setAccount(null);
     setIsConnected(false);
     setProvider(null);
     setSigner(null);
+    
+    try {
+      await window.ethereum.request({
+        method: 'wallet_revokePermissions',
+        params: [{ eth_accounts: {} }]
+      });
+    } catch (error) {
+      console.log('Permission revoke not supported');
+    }
   };
 
   const signMessage = async (message) => {

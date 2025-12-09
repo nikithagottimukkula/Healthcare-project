@@ -3,6 +3,10 @@ import './ConsentManagement.css';
 import { apiService } from '../services/apiService';
 import { useWeb3 } from '../hooks/useWeb3';
 
+/**
+ * ConsentManagement Component - Manages patient consents with Web3 integration
+ * Features: MetaMask signing, consent creation/approval, status filtering, blockchain verification
+ */
 const ConsentManagement = ({ account }) => {
   const { signMessage, isConnected } = useWeb3();
   const [consents, setConsents] = useState([]);
@@ -16,6 +20,7 @@ const ConsentManagement = ({ account }) => {
     purpose: '',
   });
 
+  // Fetch consents based on filter status
   const fetchConsents = async () => {
     setLoading(true);
     try {
@@ -29,15 +34,12 @@ const ConsentManagement = ({ account }) => {
     }
   };
 
+  // Refetch consents when filter changes
   useEffect(() => {
     fetchConsents();
   }, [filterStatus]);
 
-  // TODO: Implement createConsent function
-  // This should:
-  // 1. Sign a message using signMessage from useWeb3 hook
-  // 2. Call apiService.createConsent with the consent data and signature
-  // 3. Refresh the consents list
+  // Create new consent with MetaMask signature
   const handleCreateConsent = async (e) => {
     e.preventDefault();
     if (!isConnected || !account) {
@@ -52,6 +54,7 @@ const ConsentManagement = ({ account }) => {
 
     setCreating(true);
     try {
+      // Create standardized message for MetaMask signing
       const message = `I consent to: ${formData.purpose} for patient: ${formData.patientId}`;
       
       // Sign message with MetaMask
@@ -85,6 +88,7 @@ const ConsentManagement = ({ account }) => {
     }
   };
 
+  // Update consent status (pending → active/rejected)
   const handleUpdateStatus = async (consentId, newStatus) => {
     setUpdating(consentId);
     try {
@@ -103,6 +107,7 @@ const ConsentManagement = ({ account }) => {
     }
   };
 
+  // Format timestamps for display
   const formatDate = (dateString) => {
     return new Date(dateString).toLocaleDateString('en-US', {
       year: 'numeric',
@@ -113,6 +118,7 @@ const ConsentManagement = ({ account }) => {
     });
   };
 
+  // Get status color coding
   const getStatusColor = (status) => {
     const colors = {
       'active': '#4CAF50',
