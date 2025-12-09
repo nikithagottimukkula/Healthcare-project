@@ -1,19 +1,23 @@
 import React, { useState, useEffect } from 'react';
 import './TransactionHistory.css';
 import { apiService } from '../services/apiService';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faCheckCircle, faChartBar, faCoins, faExchangeAlt, faPlus, faFire, faFileAlt } from '@fortawesome/free-solid-svg-icons';
 
 const TransactionHistory = ({ account }) => {
   const [transactions, setTransactions] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [filter, setFilter] = useState('all');
 
-  // TODO: Implement fetchTransactions function
   useEffect(() => {
     const fetchTransactions = async () => {
       setLoading(true);
       try {
-        // TODO: Call apiService.getTransactions with account address if available
-        // TODO: Update transactions state
+        const walletAddress = filter === 'my' ? account : null;
+        const response = await apiService.getTransactions(walletAddress, 50);
+        setTransactions(response.transactions || []);
+        setError(null);
       } catch (err) {
         setError(err.message);
       } finally {
@@ -22,16 +26,46 @@ const TransactionHistory = ({ account }) => {
     };
 
     fetchTransactions();
-  }, [account]);
+  }, [account, filter]);
 
   const formatAddress = (address) => {
-    if (!address) return '';
+    if (!address) return 'N/A';
     return `${address.slice(0, 8)}...${address.slice(-6)}`;
   };
 
   const formatDate = (timestamp) => {
-    // TODO: Format the timestamp to a readable date
-    return timestamp;
+    return new Date(timestamp).toLocaleDateString('en-US', {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit'
+    });
+  };
+
+  const formatAmount = (amount, currency) => {
+    return `${parseFloat(amount).toFixed(4)} ${currency}`;
+  };
+
+  const getTransactionTypeIcon = (type) => {
+    const icons = {
+      'consent_approval': faCheckCircle,
+      'data_access': faChartBar,
+      'payment': faCoins,
+      'transfer': faExchangeAlt,
+      'mint': faPlus,
+      'burn': faFire
+    };
+    return icons[type] || faFileAlt;
+  };
+
+  const getStatusColor = (status) => {
+    const colors = {
+      'confirmed': '#4CAF50',
+      'pending': '#FF9800',
+      'failed': '#F44336'
+    };
+    return colors[status] || '#757575';
   };
 
   if (loading) {
@@ -45,7 +79,11 @@ const TransactionHistory = ({ account }) => {
   if (error) {
     return (
       <div className="transaction-history-container">
-        <div className="error">Error: {error}</div>
+        <div className="error">
+          <h3>Error Loading Transactions</h3>
+          <p>{error}</p>
+          <button onClick={() => window.location.reload()}>Retry</button>
+        </div>
       </div>
     );
   }
@@ -53,22 +91,131 @@ const TransactionHistory = ({ account }) => {
   return (
     <div className="transaction-history-container">
       <div className="transaction-header">
-        <h2>Transaction History</h2>
-        {account && (
-          <div className="wallet-filter">
-            Filtering for: {formatAddress(account)}
-          </div>
-        )}
+        <div className="header-title">
+          <h2>Transaction History</h2>
+          <p>Blockchain transaction records</p>
+        </div>
+        
+        <div className="transaction-filters">
+          <button
+            className={`filter-btn ${filter === 'all' ? 'active' : ''}`}
+            onClick={() => setFilter('all')}
+          >
+            All Transactions ({transactions.length})
+          </button>
+          {account && (
+            <button
+              className={`filter-btn ${filter === 'my' ? 'active' : ''}`}
+              onClick={() => setFilter('my')}
+            >
+              My Wallet ({formatAddress(account)})
+            </button>
+          )}
+        </div>
       </div>
 
-      {/* TODO: Display transactions list */}
-      {/* Show: type, from, to, amount, currency, status, timestamp, blockchainTxHash */}
       <div className="transactions-list">
-        {/* Your implementation here */}
-        <div className="placeholder">
-          <p>Transaction list will be displayed here</p>
-          <p>Implement the transaction list rendering</p>
-        </div>
+        {transactions.length === 0 ? (
+          <div className="no-transactions">
+            <h3>No Transactions Found</h3>
+            <p>
+              {filter === 'my' && account 
+                ? 'No transactions found for your wallet address.' 
+                : 'No transactions have been recorded yet.'
+              }
+            </p>
+          </div>
+        ) : (
+          transactions.map(transaction => (
+            <div key={transaction.id} className="transaction-card">
+              <div className="transaction-card-header">
+                <div className="transaction-title">
+                  <span className="transaction-icon">
+                    <FontAwesomeIcon icon={getTransactionTypeIcon(transaction.type)} />
+                  </span>
+                  <div className="transaction-info">
+                    <h3>{transaction.type.replace('_', ' ').toUpperCase()}</h3>
+                    <span className="transaction-id">ID: {transaction.id}</span>
+                  </div>
+                </div>
+                <div className="transaction-status-container">
+                  <span 
+                    className="transaction-status"
+                    style={{ backgroundColor: getStatusColor(transaction.status) }}
+                  >
+                    {transaction.status.toUpperCase()}
+                  </span>
+                  <div className="transaction-date">
+                    {formatDate(transaction.timestamp)}
+                  </div>
+                </div>
+              </div>
+              
+              <div className="transaction-details">
+                <div className="transaction-flow">
+                  <div className="address-container">
+                    <label>From:</label>
+                    <span 
+                      className={`address ${transaction.from === account ? 'my-address' : ''}`}
+                      title={transaction.from}
+                    >
+                      {transaction.from}
+                      {transaction.from === account && <span className="my-label">(You)</span>}
+                    </span>
+                  </div>
+                  <div className="flow-arrow">→</div>
+                  <div className="address-container">
+                    <label>To:</label>
+                    <span 
+                      className={`address ${transaction.to === account ? 'my-address' : ''}`}
+                      title={transaction.to}
+                    >
+                      {transaction.to}
+                      {transaction.to === account && <span className="my-label">(You)</span>}
+                    </span>
+                  </div>
+                </div>
+                
+                <div className="transaction-amount">
+                  <strong>Amount:</strong>
+                  <span className="amount">
+                    {formatAmount(transaction.amount, transaction.currency)}
+                  </span>
+                </div>
+                
+                {transaction.blockchainTxHash && (
+                  <div className="blockchain-info">
+                    <div className="blockchain-row">
+                      <strong>Blockchain Hash:</strong>
+                      <span className="blockchain-hash" title={transaction.blockchainTxHash}>
+                        {transaction.blockchainTxHash}
+                      </span>
+                    </div>
+                  </div>
+                )}
+                
+                {transaction.blockNumber && (
+                  <div className="additional-info">
+                    <div className="info-grid">
+                      <div className="info-item">
+                        <label>Block Number:</label>
+                        <span>{transaction.blockNumber.toLocaleString()}</span>
+                      </div>
+                      <div className="info-item">
+                        <label>Gas Used:</label>
+                        <span>{transaction.gasUsed?.toLocaleString() || 'N/A'}</span>
+                      </div>
+                      <div className="info-item">
+                        <label>Gas Price:</label>
+                        <span>{transaction.gasPrice ? `${(transaction.gasPrice / 1e9).toFixed(2)} Gwei` : 'N/A'}</span>
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+          ))
+        )}
       </div>
     </div>
   );

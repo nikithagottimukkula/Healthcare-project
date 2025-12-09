@@ -7,16 +7,21 @@ const PatientDetail = ({ patientId, onBack }) => {
   const [records, setRecords] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [activeTab, setActiveTab] = useState('info');
 
-  // TODO: Implement fetchPatientData function
-  // This should fetch both patient details and their records
   useEffect(() => {
     const fetchPatientData = async () => {
+      if (!patientId) return;
+      
       setLoading(true);
       try {
-        // TODO: Fetch patient data using apiService.getPatient(patientId)
-        // TODO: Fetch patient records using apiService.getPatientRecords(patientId)
-        // TODO: Update state with fetched data
+        const [patientData, recordsData] = await Promise.all([
+          apiService.getPatient(patientId),
+          apiService.getPatientRecords(patientId)
+        ]);
+        setPatient(patientData);
+        setRecords(recordsData.records || []);
+        setError(null);
       } catch (err) {
         setError(err.message);
       } finally {
@@ -24,10 +29,27 @@ const PatientDetail = ({ patientId, onBack }) => {
       }
     };
 
-    if (patientId) {
-      fetchPatientData();
-    }
+    fetchPatientData();
   }, [patientId]);
+
+  const formatDate = (dateString) => {
+    return new Date(dateString).toLocaleDateString('en-US', {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric'
+    });
+  };
+
+  const getRecordTypeColor = (type) => {
+    const colors = {
+      'diagnostic': '#4CAF50',
+      'lab results': '#2196F3',
+      'prescription': '#FF9800',
+      'surgery': '#F44336',
+      'consultation': '#9C27B0'
+    };
+    return colors[type.toLowerCase()] || '#757575';
+  };
 
   if (loading) {
     return (
@@ -40,8 +62,11 @@ const PatientDetail = ({ patientId, onBack }) => {
   if (error || !patient) {
     return (
       <div className="patient-detail-container">
-        <div className="error">Error loading patient: {error || 'Patient not found'}</div>
-        <button onClick={onBack} className="back-btn">Back to List</button>
+        <div className="error">
+          <h3>Error loading patient</h3>
+          <p>{error || 'Patient not found'}</p>
+          <button onClick={onBack} className="back-btn">← Back to List</button>
+        </div>
       </div>
     );
   }
@@ -50,28 +75,151 @@ const PatientDetail = ({ patientId, onBack }) => {
     <div className="patient-detail-container">
       <div className="patient-detail-header">
         <button onClick={onBack} className="back-btn">← Back to List</button>
+        <div className="patient-title">
+          <h1>{patient.name}</h1>
+          <span className="patient-id-badge">{patient.patientId}</span>
+        </div>
+      </div>
+
+      <div className="patient-tabs">
+        <button 
+          className={`tab ${activeTab === 'info' ? 'active' : ''}`}
+          onClick={() => setActiveTab('info')}
+        >
+          Patient Information
+        </button>
+        <button 
+          className={`tab ${activeTab === 'records' ? 'active' : ''}`}
+          onClick={() => setActiveTab('records')}
+        >
+          Medical Records ({records.length})
+        </button>
       </div>
 
       <div className="patient-detail-content">
-        {/* TODO: Display patient information */}
-        {/* Show: name, email, dateOfBirth, gender, phone, address, walletAddress */}
-        <div className="patient-info-section">
-          <h2>Patient Information</h2>
-          {/* Your implementation here */}
-          <div className="placeholder">
-            <p>Display patient information here</p>
-          </div>
-        </div>
+        {activeTab === 'info' && (
+          <div className="patient-info-section">
+            <div className="info-cards">
+              <div className="info-card">
+                <h3>Personal Information</h3>
+                <div className="info-grid">
+                  <div className="info-item">
+                    <label>Full Name:</label>
+                    <span>{patient.name}</span>
+                  </div>
+                  <div className="info-item">
+                    <label>Date of Birth:</label>
+                    <span>{formatDate(patient.dateOfBirth)}</span>
+                  </div>
+                  <div className="info-item">
+                    <label>Gender:</label>
+                    <span>{patient.gender}</span>
+                  </div>
+                  <div className="info-item">
+                    <label>Patient ID:</label>
+                    <span>{patient.patientId}</span>
+                  </div>
+                </div>
+              </div>
 
-        {/* TODO: Display patient records */}
-        {/* Show list of medical records with: type, title, date, doctor, hospital, status */}
-        <div className="patient-records-section">
-          <h2>Medical Records ({records.length})</h2>
-          {/* Your implementation here */}
-          <div className="placeholder">
-            <p>Display medical records here</p>
+              <div className="info-card">
+                <h3>Contact Information</h3>
+                <div className="info-grid">
+                  <div className="info-item">
+                    <label>Email:</label>
+                    <span>{patient.email}</span>
+                  </div>
+                  <div className="info-item">
+                    <label>Phone:</label>
+                    <span>{patient.phone}</span>
+                  </div>
+                  <div className="info-item">
+                    <label>Address:</label>
+                    <span>{patient.address}</span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="info-card">
+                <h3>Blockchain Information</h3>
+                <div className="info-grid">
+                  <div className="info-item">
+                    <label>Wallet Address:</label>
+                    <span className="wallet-address" title={patient.walletAddress}>
+                      {patient.walletAddress}
+                    </span>
+                  </div>
+                  <div className="info-item">
+                    <label>Registration Date:</label>
+                    <span>{formatDate(patient.createdAt)}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
-        </div>
+        )}
+
+        {activeTab === 'records' && (
+          <div className="patient-records-section">
+            {records.length === 0 ? (
+              <div className="no-records">
+                <h3>No Medical Records</h3>
+                <p>No medical records found for this patient.</p>
+              </div>
+            ) : (
+              <div className="records-list">
+                {records.map(record => (
+                  <div key={record.id} className="record-card">
+                    <div className="record-header">
+                      <div className="record-title">
+                        <h3>{record.title}</h3>
+                        <span 
+                          className="record-type"
+                          style={{ backgroundColor: getRecordTypeColor(record.type) }}
+                        >
+                          {record.type}
+                        </span>
+                      </div>
+                      <div className="record-date">
+                        {formatDate(record.date)}
+                      </div>
+                    </div>
+                    
+                    <div className="record-details">
+                      <div className="record-info">
+                        <div className="info-row">
+                          <span><strong>Doctor:</strong> {record.doctor}</span>
+                          <span><strong>Hospital:</strong> {record.hospital}</span>
+                        </div>
+                        <div className="info-row">
+                          <span><strong>Status:</strong> 
+                            <span className={`status ${record.status}`}>{record.status}</span>
+                          </span>
+                        </div>
+                      </div>
+                      
+                      {record.description && (
+                        <div className="record-description">
+                          <strong>Description:</strong>
+                          <p>{record.description}</p>
+                        </div>
+                      )}
+                      
+                      {record.blockchainHash && (
+                        <div className="blockchain-info">
+                          <strong>Blockchain Hash:</strong>
+                          <span className="blockchain-hash" title={record.blockchainHash}>
+                            {record.blockchainHash}
+                          </span>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
       </div>
     </div>
   );

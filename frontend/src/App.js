@@ -93,7 +93,7 @@ function App() {
         )}
 
         {activeTab === 'stats' && (
-          <StatsDashboard />
+          <StatsDashboard onNavigate={setActiveTab} />
         )}
       </main>
     </div>
