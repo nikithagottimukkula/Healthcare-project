@@ -124,7 +124,7 @@ const PatientDetail = ({ patientId, onBack }) => {
 
               <div className="info-card">
                 <h3>Contact Information</h3>
-                <div className="info-grid">
+                <div className="contact-info-grid">
                   <div className="info-item">
                     <label>Email:</label>
                     <span>{patient.email}</span>
@@ -133,7 +133,7 @@ const PatientDetail = ({ patientId, onBack }) => {
                     <label>Phone:</label>
                     <span>{patient.phone}</span>
                   </div>
-                  <div className="info-item">
+                  <div className="grid-occupy-space info-item">
                     <label>Address:</label>
                     <span>{patient.address}</span>
                   </div>

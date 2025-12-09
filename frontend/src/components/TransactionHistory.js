@@ -48,15 +48,15 @@ const TransactionHistory = ({ account }) => {
   };
 
   const getTransactionTypeIcon = (type) => {
-    const icons = {
-      'consent_approval': faCheckCircle,
-      'data_access': faChartBar,
-      'payment': faCoins,
-      'transfer': faExchangeAlt,
-      'mint': faPlus,
-      'burn': faFire
+    const iconConfig = {
+      'consent_approval': { icon: faCheckCircle, color: '#4CAF50' },
+      'data_access': { icon: faChartBar, color: '#2196F3' },
+      'payment': { icon: faCoins, color: '#FF9800' },
+      'transfer': { icon: faExchangeAlt, color: '#9C27B0' },
+      'mint': { icon: faPlus, color: '#00BCD4' },
+      'burn': { icon: faFire, color: '#F44336' }
     };
-    return icons[type] || faFileAlt;
+    return iconConfig[type] || { icon: faFileAlt, color: '#757575' };
   };
 
   const getStatusColor = (status) => {
@@ -131,7 +131,10 @@ const TransactionHistory = ({ account }) => {
               <div className="transaction-card-header">
                 <div className="transaction-title">
                   <span className="transaction-icon">
-                    <FontAwesomeIcon icon={getTransactionTypeIcon(transaction.type)} />
+                    <FontAwesomeIcon 
+                      icon={getTransactionTypeIcon(transaction.type).icon} 
+                      style={{ color: getTransactionTypeIcon(transaction.type).color }}
+                    />
                   </span>
                   <div className="transaction-info">
                     <h3>{transaction.type.replace('_', ' ').toUpperCase()}</h3>

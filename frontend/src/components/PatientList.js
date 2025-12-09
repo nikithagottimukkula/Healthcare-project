@@ -97,9 +97,9 @@ const PatientList = ({ onSelectPatient }) => {
             >
               <div className="patient-info">
                 <h3>{patient.name}</h3>
-                <p className="patient-email">{patient.email}</p>
-                <p className="patient-id">ID: {patient.patientId}</p>
                 <div className="patient-details">
+                  <p className="patient-email">{patient.email}</p>
+                  <p className="patient-id">ID: {patient.patientId}</p>
                   <span className="detail-item">DOB: {new Date(patient.dateOfBirth).toLocaleDateString()}</span>
                   <span className="detail-item">Gender: {patient.gender}</span>
                   <span className="detail-item">Phone: {patient.phone}</span>

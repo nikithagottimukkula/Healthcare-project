@@ -104,6 +104,15 @@
   gap: 1rem;
 }
 
+.contact-info-grid {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr;
+  gap: 1rem;
+  .grid-occupy-space {
+    grid-column: 1 / -1;
+  }
+}
+
 .info-item {
   display: grid;
   grid-template-columns: 140px 1fr;
